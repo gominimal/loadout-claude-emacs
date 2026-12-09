@@ -25,7 +25,19 @@ set -eu
 unset PROMPT_COMMAND MINIMAL_MOTD
 
 if ! tmux has-session -t dev 2>/dev/null; then
-  tmux new-session -d -s dev -n main
+  # A detached session is born at default-size (80x24) and only grows to the
+  # real terminal when the client attaches below -- by which time emacs is
+  # mid-startup in a ~40-column pane and can miss the resize, so it draws in
+  # the left part of its pane until the next SIGWINCH. Create the window at
+  # the terminal's size up front (minus one row for the status line) so the
+  # attach resizes nothing.
+  size=$(stty size 2>/dev/null) || size=
+  rows=${size% *} cols=${size#* }
+  if [ "${rows:-0}" -gt 1 ] && [ "${cols:-0}" -gt 0 ]; then
+    tmux new-session -d -s dev -n main -x "$cols" -y "$((rows - 1))"
+  else
+    tmux new-session -d -s dev -n main
+  fi
   tmux split-window -h -t dev:main
   tmux split-window -v -t dev:main.1
   tmux send-keys -t dev:main.0 'claude' C-m

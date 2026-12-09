@@ -11,8 +11,7 @@ packages = [
     "less",
     "kittyview",
     "mermaid-cli",
-    "claude-code",
-    "claude-code-minimal-plugin",
+    "claude",
     "wget",
     "gh",                   # also git's credential helper
 
